@@ -46,8 +46,24 @@ docker push akesra/it-inventar:1.0
 ```
 
 ## Bereitstellen
-Dienst aus `stack-ausschnitt.yml` in die `docker-stack.yml` einfügen, dann:
+
+**Variante A – eigenständiger Testdienst** (so im Labor getestet, Stack `gymnasium` bleibt unverändert):
 ```bash
-docker stack deploy -c docker-stack.yml gymnasium-ha
+docker service create --name inventar-test --replicas 3 \
+  --network gymnasium_gymnasium-net \
+  --secret DB_PASSWORD --env DB_PASSWORD_FILE=/run/secrets/DB_PASSWORD \
+  --env SEED_DEMO=true --publish 8000:5000 akesra/it-inventar:1.0
 ```
-Aufruf: `http://<Knoten-IP>:8000`
+Hinweis: Das Overlay-Netz eines Stacks heißt `<Stack-Name>_<Netz-Name>`
+(prüfen mit `docker network ls --filter driver=overlay`).
+
+**Variante B – als Teil des Stacks:** Dienst aus `stack-ausschnitt.yml` in die
+`docker-stack.yml` einfügen, dann:
+```bash
+docker stack deploy -c docker-stack.yml gymnasium
+```
+
+Aufruf: `http://<Knoten-IP>:8000` (Routing Mesh – jede Knoten-IP funktioniert).
+
+Das Image ist öffentlich auf Docker Hub; die Knoten brauchen für den Pull kein `docker login`.
+Das Datenbankpasswort ist **nicht** im Image enthalten, sondern wird zur Laufzeit als Docker Secret bereitgestellt.
