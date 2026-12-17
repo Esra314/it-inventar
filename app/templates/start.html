@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block inhalt %}
+<h1>IT-Inventar</h1>
+<p>Testanwendung zur Verwaltung von Geräten, Mitarbeitern und WLAN-Netzen.</p>
+<table>
+  <tr><th>Bereich</th><th>Anzahl</th></tr>
+  <tr><td>Geräte</td><td>{{ zahlen.geraete }}</td></tr>
+  <tr><td>Mitarbeiter</td><td>{{ zahlen.mitarbeiter }}</td></tr>
+  <tr><td>WLAN-Netze</td><td>{{ zahlen.wlan }}</td></tr>
+</table>
+{% endblock %}

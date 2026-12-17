@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block inhalt %}
+<h1>WLAN-Netze</h1>
+<p><em>Hinweis: WLAN-Passwörter werden hier bewusst nicht gespeichert.</em></p>
+{% if fehler %}<p class="fehler">{{ fehler }}</p>{% endif %}
+<table>
+  <tr><th>SSID</th><th>VLAN</th><th>Sicherheit</th><th>Beschreibung</th><th></th></tr>
+  {% for id, ssid, vlan_id, sicherheit, beschreibung in liste %}
+  <tr>
+    <td>{{ ssid }}</td><td>{{ vlan_id or "" }}</td><td>{{ sicherheit }}</td><td>{{ beschreibung or "" }}</td>
+    <td>
+      <form method="post" action="{{ url_for('wlan_loeschen', wid=id) }}">
+        <button type="submit">Löschen</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Noch keine WLAN-Netze erfasst.</td></tr>
+  {% endfor %}
+</table>
+
+<form class="neu" method="post">
+  <strong>Neues WLAN-Netz:</strong><br>
+  <input name="ssid" placeholder="SSID" maxlength="32" required>
+  <input name="vlan_id" type="number" min="1" max="4094" placeholder="VLAN-ID">
+  <select name="sicherheit">
+    <option>WPA3-Enterprise</option>
+    <option>WPA3-Personal</option>
+    <option>WPA2-Enterprise</option>
+    <option>WPA2-Personal</option>
+  </select>
+  <input name="beschreibung" placeholder="Beschreibung">
+  <button type="submit">Speichern</button>
+</form>
+{% endblock %}

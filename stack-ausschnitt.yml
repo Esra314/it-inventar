@@ -1,0 +1,26 @@
+# Diesen Dienst unter "services:" in die bestehende docker-stack.yml einfügen.
+# Er nutzt dasselbe Overlay-Netz und dasselbe Secret wie die übrigen Dienste.
+
+  inventar:
+    image: akesra/it-inventar:1.0
+    ports:
+      - "8000:5000"          # Routing Mesh: auf jedem Knoten über Port 8000 erreichbar
+    environment:
+      DB_HOST: haproxy       # immer zum aktuellen Primary
+      DB_PORT: "5432"
+      DB_NAME: inventar      # wird beim ersten Start automatisch angelegt
+      DB_USER: postgres
+      DB_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+      SEED_DEMO: "true"      # Testdaten (keine echten Daten!) beim ersten Start
+    secrets:
+      - DB_PASSWORD
+    networks:
+      - gymnasium-net
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1       # Rolling Update: ein Replikat nach dem anderen
+        delay: 10s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
